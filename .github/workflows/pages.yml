@@ -1,0 +1,35 @@
+name: Deploy PDF reader demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}readPDF.html
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Extract static reader
+        run: |
+          unzip -q frontsw-pages-demo.zip -d published
+          test -f published/readPDF.html
+          test ! -e published/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: published
+      - id: deployment
+        uses: actions/deploy-pages@v4
